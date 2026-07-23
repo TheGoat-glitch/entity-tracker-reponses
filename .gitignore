@@ -1,0 +1,11 @@
+.cache/
+.checkpoints/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.coverage
+htmlcov/
+entity_tracker.log
+output/*.xlsx
