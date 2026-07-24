@@ -24,29 +24,49 @@ class EntityExtractor:
         self._extraction_template = load_prompt_template(config.extraction_prompt_path)
 
     def extract_single(self, response_text: str) -> ExtractionResult:
-        """Extract entities from a single response, using cache when available."""
         response_hash = hash_text(response_text)
+
+        logger.info("Checking cache...")
+
         cached = self.cache.get(response_text)
         if cached is not None:
+            logger.info("Cache hit.")
             return ExtractionResult(
                 response_hash=response_hash,
                 entities=list(cached),
                 from_cache=True,
             )
 
+        logger.info("Cache miss. Rendering prompt...")
+
         prompt = render_prompt(self._extraction_template, response_text=response_text)
+
+        logger.info("Calling Ollama...")
+
         parsed = self.llm.generate_json(prompt)
+
+        logger.info("Ollama returned successfully.")
+
         raw_entities = parsed.get("entities", [])
         if not isinstance(raw_entities, list):
             raise ValueError("LLM extraction response missing 'entities' list")
 
         entities = self._clean_entities(raw_entities)
+
         self.cache.set(response_text, entities)
+
+        logger.info(
+        "Prompt rendered. Response=%d chars, Prompt=%d chars",
+        len(response_text),
+        len(prompt),
+    )
+
         return ExtractionResult(
             response_hash=response_hash,
             entities=entities,
             from_cache=False,
         )
+
 
     def extract_batch(
         self,
@@ -59,15 +79,36 @@ class EntityExtractor:
         results: list[ExtractionResult] = []
         completed = 0
 
+        print(">>> ENTERED extract_batch", flush=True)
+
+        logger.info("Submitting %d extraction jobs using %d workers",
+                    total, self.config.num_workers)
+
         with ThreadPoolExecutor(max_workers=self.config.num_workers) as executor:
             future_map = {
-                executor.submit(self.extract_single, text): text
-                for text in unique_responses
+                executor.submit(self.extract_single, text): i
+                for i, text in enumerate(unique_responses)
             }
+
+            logger.info("All jobs submitted.")
+
             for future in as_completed(future_map):
+                index = future_map[future]
+
+                logger.info("Waiting for result %d/%d...", index + 1, total)
+
                 result = future.result()
+
+                logger.info(
+                    "Completed result %d/%d (%d entities)",
+                    index + 1,
+                    total,
+                    len(result.entities),
+                )
+
                 results.append(result)
                 completed += 1
+
                 if progress_callback:
                     progress_callback(completed, total)
 
@@ -76,7 +117,9 @@ class EntityExtractor:
     def build_master_dictionary(self, responses: list[str]) -> list[str]:
         """Build a master entity dictionary from all responses."""
         logger.info("Building entity dictionary from %d responses...", len(responses))
+        print(">>> BEFORE extract_batch", flush=True)
         results = self.extract_batch(responses)
+        print(">>> AFTER extract_batch", flush=True)
         all_entities: list[str] = []
         for result in results:
             all_entities.extend(result.entities)

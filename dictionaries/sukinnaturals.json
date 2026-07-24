@@ -1,0 +1,14 @@
+{
+  "entities": [
+    "Sukin", "The Ordinary", "La Roche-Posay", "SkinCeuticals", "CeraVe", "Neutrogena", "e.l.f.", "Vegamour", "GrandeLASH-MD", "Maybelline",
+    "Priceline", "Chemist Warehouse", "Cetaphil", "Aveeno", "Eucerin", "Bioderma", "Avene", "Vichy", "Nivea", "Olay",
+    "Dove", "Palmolive", "L'Oreal", "Garnier", "Embryolisse", "Kiehl's", "Clinique", "Estée Lauder", "Clarins", "Shiseido",
+    "Lancôme", "MAC", "NARS", "Urban Decay", "Too Faced", "Benefit", "Tarte", "Rare Beauty", "Fenty Beauty", "Glossier",
+    "Charlotte Tilbury", "Morphe", "NYX", "Revlon", "CoverGirl", "Rimmel", "Bourjois", "Wet n Wild", "Milani", "Essence",
+    "MCoBeauty", "Australis", "Napoleon Perdis", "Aesop", "Jurlique", "Grown Alchemist", "Go-To", "Alpha-H", "Aspect", "Dermalogica",
+    "Paula's Choice", "Drunk Elephant", "Tatcha", "Sunday Riley", "Farmacy", "Glow Recipe", "COSRX", "Laneige", "Innisfree", "Etude House",
+    "Benton", "Anua", "Beauty of Joseon", "Round Lab", "Haruharu Wonder", "Korean Skincare", "Kérastase", "Moroccanoil", "Olaplex", "Redken",
+    "K18", "Living Proof", "Briogeo", "Amika", "SheaMoisture", "Cantu", "Maui Moisture", "TRESemmé", "Pantene", "Head & Shoulders",
+    "Dior", "Chanel", "Gucci Beauty", "Tom Ford Beauty", "YSL Beauty", "The Inkey List", "Indeed Labs", "Frank Body", "Lush", "Mecca"
+  ]
+}

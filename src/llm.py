@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import time
+
 import requests
 
 from src.logger import get_logger
@@ -19,7 +21,7 @@ class OllamaClient:
     def __init__(
         self,
         base_url: str = "http://localhost:11434",
-        model: str = "qwen3:8b",
+        model: str = "qwen2.5:3b",
         temperature: float = 0.0,
         max_retries: int = 3,
         timeout: int = 120,
@@ -30,8 +32,8 @@ class OllamaClient:
         self.max_retries = max_retries
         self.timeout = timeout
 
+
     def generate(self, prompt: str) -> str:
-        """Send a prompt to Ollama and return the raw response text."""
         url = f"{self.base_url}/api/generate"
         payload = {
             "model": self.model,
@@ -40,13 +42,29 @@ class OllamaClient:
             "options": {"temperature": self.temperature},
         }
 
-        response = requests.post(url, json=payload, timeout=self.timeout)
+        logger.info("Sending request to Ollama (%d characters)", len(prompt))
+        start = time.perf_counter()
+
+        logger.info("Sending request (%d chars)", len(prompt))
+        response = requests.post(
+            url,
+            json=payload,
+            timeout=self.timeout,
+        )
+        logger.info("HTTP returned")
+
+        logger.info(
+            "HTTP response received in %.2f seconds",
+            time.perf_counter() - start,
+        )
+
         response.raise_for_status()
+
         data = response.json()
-        content = data.get("response", "")
-        if not isinstance(content, str):
-            raise ValueError("Unexpected Ollama response format")
-        return content
+
+        logger.info("Finished parsing HTTP response")
+
+        return data["response"]
 
     def generate_json(self, prompt: str) -> dict:
         """Generate and parse a JSON object, retrying on malformed output."""

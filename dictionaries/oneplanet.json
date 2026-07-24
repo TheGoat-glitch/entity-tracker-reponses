@@ -1,0 +1,14 @@
+{
+  "entities": [
+    "One Planet", "TriggerPoint", "Therabody", "PowerBlock", "REP Fitness", "Selkirk", "JOOLA", "GoSports", "Nike", "adidas",
+    "Garmin", "Apple", "Under Armour", "Puma", "Reebok", "New Balance", "ASICS", "Saucony", "Brooks", "Hoka",
+    "On", "Salomon", "Merrell", "The North Face", "Patagonia", "Columbia", "Arc'teryx", "Mammut", "Osprey", "Deuter",
+    "Gregory", "Black Diamond", "Petzl", "MSR", "Jetboil", "Coleman", "Sea to Summit", "Therm-a-Rest", "Klymit", "NEMO",
+    "Yeti", "Hydro Flask", "CamelBak", "Stanley", "Contigo", "Nalgene", "Owala", "Lululemon", "Gymshark", "Fabletics",
+    "Peloton", "NordicTrack", "Bowflex", "Concept2", "WaterRower", "Sole Fitness", "Horizon Fitness", "ProForm", "Echelon", "Life Fitness",
+    "Technogym", "Rogue Fitness", "Titan Fitness", "Eleiko", "Body-Solid", "York Fitness", "Marcy", "Sunny Health", "Core Home Fitness", "Torque Fitness",
+    "TRX", "Hyperice", "Compex", "SKLZ", "Bosu", "Manduka", "Gaiam", "JadeYoga", "Liforme", "Alo Yoga",
+    "Wilson", "Babolat", "Head", "Yonex", "Prince", "Dunlop", "Spalding", "Rawlings", "Easton", "Mizuno",
+    "EastPoint", "Franklin Sports", "Venum", "Everlast", "Hayabusa", "RDX", "Speedo", "Arena", "TYR", "Oakley"
+  ]
+}

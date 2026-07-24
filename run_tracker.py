@@ -29,6 +29,7 @@ class EntityTrackerApp:
 
     def __init__(self, config: AppConfig) -> None:
         self.config = config
+        self.master_dictionary = self._load_master_dictionary()
         self.parser = CSVParser()
         self.cache = ExtractionCache(config.cache_folder)
         self.llm = OllamaClient(
@@ -44,7 +45,7 @@ class EntityTrackerApp:
 
     def run(self) -> list[Path]:
         """Process all CSV files in the input folder."""
-        if not self.llm.is_available():
+        if self.config.update_dictionary and not self.llm.is_available():
             raise ConnectionError(
                 f"Ollama is not reachable at {self.config.ollama_base_url}. "
                 "Ensure Ollama is running and the model is downloaded."
@@ -73,9 +74,27 @@ class EntityTrackerApp:
         if checkpoint and checkpoint.entity_dictionary:
             logger.info("Resuming from checkpoint for %s", csv_path.name)
             entities = checkpoint.entity_dictionary
+            if self.config.update_dictionary:
+                self.master_dictionary = list(entities)
         else:
-            entities = self.extractor.build_master_dictionary(responses)
-            entities = self.validator.validate_until_stable(responses, entities)
+            dictionary_path = self._dictionary_path(csv_path)
+            if self.config.update_dictionary:
+                self.master_dictionary = self._load_master_dictionary(dictionary_path)
+                discovered = self.extractor.build_master_dictionary(responses)
+                entities = EntityExtractor._clean_entities(
+                    self.master_dictionary + discovered
+                )
+                entities = self.validator.validate_until_stable(responses, entities)
+                self.master_dictionary = entities
+            else:
+                self.master_dictionary = self._load_master_dictionary(dictionary_path)
+                if not self.master_dictionary:
+                    raise FileNotFoundError(
+                        f"Master dictionary not found or empty: "
+                        f"{dictionary_path}. "
+                        "Run with --update-dictionary to create it."
+                    )
+                entities = list(self.master_dictionary)
             self._save_checkpoint(
                 csv_path,
                 CheckpointState(
@@ -93,13 +112,63 @@ class EntityTrackerApp:
             and checkpoint
             and checkpoint.processed_row_indices
         ):
-            return self._write_incremental(csv_path, rows, tracker, output_path, checkpoint)
+            result = self._write_incremental(
+                csv_path, rows, tracker, output_path, checkpoint
+            )
+            if self.config.update_dictionary:
+                self._save_master_dictionary(self.master_dictionary, self._dictionary_path(csv_path))
+            return result
 
         logger.info("Writing workbook...")
         workbook_data = tracker.build_workbook_data(csv_path, rows)
         result = self.excel_writer.write(workbook_data, output_path)
         self._clear_checkpoint(csv_path)
+        if self.config.update_dictionary:
+            self._save_master_dictionary(self.master_dictionary, self._dictionary_path(csv_path))
         return result
+
+    def _dictionary_path(self, csv_path: Path) -> Path:
+        """Return the dictionary for a company CSV, or the legacy path."""
+        company = csv_path.name.split("_prompts_insights_", maxsplit=1)[0]
+        if company in {
+            "quadlockcase",
+            "princesspolly",
+            "minimalistgardener",
+            "oneplanet",
+            "sukinnaturals",
+            "theshedluxe",
+        }:
+            return self.config.dictionary_folder / f"{company}.json"
+        return self.config.master_dictionary_path
+
+    def _load_master_dictionary(self, path: Path | None = None) -> list[str]:
+        """Load the persistent dictionary, returning an empty list if absent."""
+        dictionary_path = path or self.config.master_dictionary_path
+        data = load_json(dictionary_path)
+        if data is None:
+            return []
+        raw_entities = data.get("entities", [])
+        if not isinstance(raw_entities, list):
+            raise ValueError(
+                f"Invalid master dictionary format: {dictionary_path}"
+            )
+        entities = EntityExtractor._clean_entities(raw_entities)
+        logger.info(
+            "Loaded %d entities from %s",
+            len(entities),
+            dictionary_path,
+        )
+        return entities
+
+    def _save_master_dictionary(self, entities: list[str], path: Path | None = None) -> None:
+        """Persist the current master dictionary."""
+        dictionary_path = path or self.config.master_dictionary_path
+        save_json(dictionary_path, {"entities": entities})
+        logger.info(
+            "Saved %d entities to %s",
+            len(entities),
+            dictionary_path,
+        )
 
     def _write_incremental(
         self,
@@ -204,7 +273,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--model",
         type=str,
-        help="Ollama model name (default: qwen3:8b)",
+        help="Ollama model name (default: qwen2.5:3b)",
     )
     parser.add_argument(
         "--workers",
@@ -225,6 +294,11 @@ def build_arg_parser() -> argparse.ArgumentParser:
         "--cache",
         type=Path,
         help="Cache directory (default: ./.cache)",
+    )
+    parser.add_argument(
+        "--update-dictionary",
+        action="store_true",
+        help="Discover new entities with Ollama and update master_dictionary.json",
     )
     parser.add_argument(
         "--log-level",
@@ -252,6 +326,8 @@ def apply_cli_overrides(config: AppConfig, args: argparse.Namespace) -> AppConfi
         config.max_retries = args.max_retries
     if args.cache:
         config.cache_folder = args.cache
+    if args.update_dictionary:
+        config.update_dictionary = True
     if args.log_level:
         config.log_level = args.log_level
     config.ensure_directories()

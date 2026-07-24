@@ -104,8 +104,12 @@ class AppConfig:
     output_folder: Path = field(default_factory=lambda: Path("output"))
     cache_folder: Path = field(default_factory=lambda: Path(".cache"))
     checkpoint_folder: Path = field(default_factory=lambda: Path(".checkpoints"))
+    master_dictionary_path: Path = field(
+        default_factory=lambda: Path("master_dictionary.json")
+    )
+    dictionary_folder: Path = field(default_factory=lambda: Path("dictionaries"))
 
-    model: str = "qwen3:8b"
+    model: str = "qwen2.5:3b"
     ollama_base_url: str = "http://localhost:11434"
     temperature: float = 0.0
     max_retries: int = 3
@@ -120,6 +124,7 @@ class AppConfig:
     )
 
     enable_checkpointing: bool = True
+    update_dictionary: bool = False
     log_level: str = "INFO"
 
     def ensure_directories(self) -> None:
@@ -129,5 +134,6 @@ class AppConfig:
             self.output_folder,
             self.cache_folder,
             self.checkpoint_folder,
+            self.dictionary_folder,
         ):
             folder.mkdir(parents=True, exist_ok=True)

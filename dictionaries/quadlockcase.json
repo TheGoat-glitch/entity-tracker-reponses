@@ -1,0 +1,14 @@
+{
+  "entities": [
+    "Quad Lock", "Apple", "Samsung", "Google", "OnePlus", "Sony", "Motorola", "Nokia", "Xiaomi", "Huawei",
+    "LG", "ASUS", "Lenovo", "HTC", "Oppo", "Vivo", "Realme", "Nothing", "Fairphone", "CAT",
+    "Anker", "Belkin", "Spigen", "OtterBox", "Peak Design", "Rokform", "Mous", "UAG", "Case-Mate", "Incipio",
+    "Speck", "Griffin", "Nomad", "ESR", "Ringke", "Caseology", "Tech21", "LifeProof", "ZAGG", "InvisibleShield",
+    "Scosche", "iOttie", "RAM Mounts", "Brodit", "Nite Ize", "Garmin", "Fitbit", "Polar", "Suunto", "GoPro",
+    "DJI", "Bose", "JBL", "Beats", "Sennheiser", "Jabra", "Tile", "AirTag", "Amazon", "Microsoft",
+    "Dell", "HP", "Acer", "Razer", "Logitech", "AUKEY", "UGREEN", "Baseus", "Satechi", "Hyper",
+    "CalDigit", "Elgato", "Twelve South", "Native Union", "Mophie", "RAVPower", "Zendure", "SANDMARC", "Moment", "BlackVue",
+    "Nextbase", "TomTom", "Wahoo", "Peloton", "Tesla", "Android", "iPhone", "iPad", "MacBook", "Galaxy",
+    "Pixel", "Surface", "ThinkPad", "Kindle", "Nintendo", "PlayStation", "Xbox", "Steam Deck", "Oculus", "Meta Quest"
+  ]
+}

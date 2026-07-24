@@ -6,8 +6,9 @@ Production-quality Python application that processes folders of LLM response CSV
 
 - Batch processing of all CSV files in an input folder
 - Automatic detection of **Prompt** and **Response** columns
-- Master entity dictionary built from all responses using a local LLM
-- Mandatory validation loop until no new entities are discovered
+- Persistent master entity dictionary reused across runs
+- Company-specific dictionaries for each input CSV group
+- Optional dictionary updates using a local LLM
 - Hash-based extraction cache (never calls Ollama twice for identical text)
 - Parallel extraction with `ThreadPoolExecutor`
 - Checkpointing and resume after interruption
@@ -19,7 +20,7 @@ Production-quality Python application that processes folders of LLM response CSV
 
 - Python 3.10+
 - [Ollama](https://ollama.com/) installed and running locally
-- A compatible Ollama model (default: `qwen3:8b`)
+- A compatible Ollama model (default: `qwen2.5:3b`)
 
 ## Installation
 
@@ -62,7 +63,7 @@ ollama serve
 ### 5. Download the default model
 
 ```bash
-ollama pull qwen3:8b
+ollama pull qwen2.5:3b
 ```
 
 You can use any model supported by Ollama; configure it via CLI or environment variable.
@@ -91,6 +92,7 @@ entity_tracker/
 ├── prompts/
 │   ├── extraction_prompt.txt
 │   └── validation_prompt.txt
+├── dictionaries/           # Persistent per-company entity dictionaries
 ├── tests/
 ├── input/                  # Place CSV files here
 └── output/                 # Generated workbooks
@@ -122,12 +124,26 @@ With options:
 python run_tracker.py \
   --input ./input \
   --output ./output \
-  --model qwen3:8b \
+  --model qwen2.5:3b \
   --workers 4 \
   --temperature 0.0 \
   --max-retries 3 \
   --log-level INFO
 ```
+
+Create or update the persistent dictionary with:
+
+```bash
+python run_tracker.py --update-dictionary
+```
+
+Normal runs load `master_dictionary.json` and reuse it without calling Ollama:
+
+```bash
+python run_tracker.py
+```
+
+The dictionary path can be changed with `ET_MASTER_DICTIONARY_PATH`.
 
 ### 3. Collect output
 
@@ -157,7 +173,9 @@ Environment variables (all optional):
 | `ET_OUTPUT_FOLDER` | `./output` | Output Excel folder |
 | `ET_CACHE_FOLDER` | `./.cache` | Extraction cache |
 | `ET_CHECKPOINT_FOLDER` | `./.checkpoints` | Resume checkpoints |
-| `ET_MODEL` | `qwen3:8b` | Ollama model |
+| `ET_MASTER_DICTIONARY_PATH` | `./master_dictionary.json` | Persistent entity dictionary |
+| `ET_DICTIONARY_FOLDER` | `./dictionaries` | Per-company dictionary folder |
+| `ET_MODEL` | `qwen2.5:3b` | Ollama model |
 | `ET_OLLAMA_BASE_URL` | `http://localhost:11434` | Ollama API URL |
 | `ET_TEMPERATURE` | `0.0` | LLM temperature |
 | `ET_MAX_RETRIES` | `3` | JSON parse retries |
@@ -169,8 +187,8 @@ Environment variables (all optional):
 ## How It Works
 
 1. **Read CSVs** — Parse all files with UTF-8, quoted fields, and multiline cell support
-2. **Build entity dictionary** — Extract commercial entities from every unique response via Ollama (cached by response hash)
-3. **Validation loop** — Re-scan responses for missing entities; repeat until stable
+2. **Load entity dictionary** — Select the dictionary matching the CSV filename prefix, such as `dictionaries/quadlockcase.json`
+3. **Update dictionary (optional)** — With `--update-dictionary`, extract and validate entities for that company, merge them into its dictionary, and save it
 4. **Track entities** — For each row, mark ✅/❌ and build ordered position columns
 5. **Write Excel** — Generate formatted `.xlsx` with filters, frozen header, and totals
 
@@ -201,7 +219,7 @@ Tests cover CSV parsing, entity extraction, caching, validation, recommendation 
 Pull the model first:
 
 ```bash
-ollama pull qwen3:8b
+ollama pull qwen2.5:3b
 ```
 
 Or specify an installed model:

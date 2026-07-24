@@ -40,6 +40,7 @@ def load_config(base_dir: Path | None = None) -> AppConfig:
     Environment variables:
         ET_INPUT_FOLDER, ET_OUTPUT_FOLDER, ET_CACHE_FOLDER,
         ET_CHECKPOINT_FOLDER, ET_MODEL, ET_OLLAMA_BASE_URL,
+        ET_MASTER_DICTIONARY_PATH, ET_DICTIONARY_FOLDER,
         ET_TEMPERATURE, ET_MAX_RETRIES, ET_NUM_WORKERS,
         ET_REQUEST_TIMEOUT, ET_ENABLE_CHECKPOINTING, ET_LOG_LEVEL
 
@@ -56,7 +57,11 @@ def load_config(base_dir: Path | None = None) -> AppConfig:
         output_folder=_env_path("ET_OUTPUT_FOLDER", root / "output"),
         cache_folder=_env_path("ET_CACHE_FOLDER", root / ".cache"),
         checkpoint_folder=_env_path("ET_CHECKPOINT_FOLDER", root / ".checkpoints"),
-        model=os.getenv("ET_MODEL", "qwen3:8b"),
+        master_dictionary_path=_env_path(
+            "ET_MASTER_DICTIONARY_PATH", root / "master_dictionary.json"
+        ),
+        dictionary_folder=_env_path("ET_DICTIONARY_FOLDER", root / "dictionaries"),
+        model=os.getenv("ET_MODEL", "qwen2.5:3b"),
         ollama_base_url=os.getenv("ET_OLLAMA_BASE_URL", "http://localhost:11434"),
         temperature=_env_float("ET_TEMPERATURE", 0.0),
         max_retries=_env_int("ET_MAX_RETRIES", 3),
